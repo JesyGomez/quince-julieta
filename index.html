@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis XV - Julieta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cinzel:wght@400;700&family=Montserrat:wght@300;400&family=Playfair+Display:wght@700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bordo: #630d16;
+        --bordo-bright: #8a131f;
+      }
+
+      body {
+        background:
+          linear-gradient(rgba(20, 5, 5, 0.6), rgba(20, 5, 5, 0.6)),
+          url('assets/image/BellayBestia.jpeg');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: white;
+        font-family: 'Montserrat', sans-serif;
+        overflow-x: hidden;
+      }
+
+      #starCanvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .content-wrapper {
+        position: relative;
+        z-index: 10;
+      }
+      .font-script {
+        font-family: 'Pinyon Script', cursive;
+      }
+      .font-cinzel {
+        font-family: 'Cinzel', serif;
+      }
+      .font-playfair {
+        font-family: 'Playfair Display', serif;
+      }
+
+      .count-box {
+        background-color: white;
+        color: var(--bordo);
+        border-radius: 12px;
+        width: 85px;
+        height: 100px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+      }
+
+      .date-line {
+        height: 1px;
+        flex-grow: 1;
+        background-color: var(--bordo);
+        max-width: 60px;
+      }
+
+      .btn-confirm {
+        background-color: var(--bordo);
+        transition: all 0.3s;
+      }
+      .btn-confirm:hover {
+        background-color: var(--bordo-bright);
+        transform: scale(1.05);
+      }
+
+      /* Contenedor del Regalo (Estilo Imagen) */
+      .gift-icon-circle {
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(5px);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 20px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      /* Botón de música flotante */
+      /* Botón de música flotante */
+      #musicControl {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 100;
+        background: linear-gradient(135deg, var(--bordo), var(--bordo-bright));
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow:
+          0 0 15px rgba(255, 255, 255, 0.2),
+          0 4px 10px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+        border: 2px solid rgba(255, 255, 255, 0.6);
+        transition: all 0.3s ease;
+      }
+
+      /* Estilo para el icono dentro del botón */
+      #musicIcon {
+        font-size: 20px;
+        color: white; /* Forzamos color blanco */
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        user-select: none;
+      }
+
+      #musicControl:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+      }
+      .vintage-divider {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px; /* Un poco más de espacio para que el número respire */
+        margin: 15px 0;
+      }
+
+      .ornament {
+        flex-grow: 1;
+        height: 3px; /* Más grueso */
+        background: #a51d2d;
+        position: relative;
+        max-width: 90px;
+        /* Sombra para que se note sobre el fondo oscuro */
+        box-shadow: 0 0 8px rgba(165, 29, 45, 0.6);
+      }
+
+      /* Los bucles en los extremos - Más grandes y notorios */
+      .ornament::before,
+      .ornament::after {
+        content: '';
+        position: absolute;
+        width: 14px; /* Aumentado de 8px */
+        height: 14px; /* Aumentado de 8px */
+        border: 3px solid #a51d2d; /* Borde más grueso */
+        border-radius: 50%;
+        top: -6px; /* Ajustado para que quede centrado con el nuevo grosor */
+        box-shadow: 0 0 8px rgba(165, 29, 45, 0.6);
+      }
+
+      .ornament-left::before {
+        left: -5px;
+      }
+      .ornament-left::after {
+        right: 0;
+        width: 8px; /* Punto final más grande */
+        height: 8px;
+        top: -3px;
+        background: #a51d2d;
+      }
+
+      .ornament-right::before {
+        left: 0;
+        width: 8px; /* Punto inicial más grande */
+        height: 8px;
+        top: -3px;
+        background: #a51d2d;
+      }
+      .ornament-right::after {
+        right: -5px;
+      }
+
+      .date-number {
+        font-size: 6rem; /* Un poco más grande para impactar */
+        line-height: 1;
+        font-family: 'Playfair Display', serif;
+        color: white;
+        /* Brillo blanco sutil al número para que haga juego con el botón */
+        text-shadow:
+          0 0 15px rgba(255, 255, 255, 0.4),
+          2px 2px 4px rgba(0, 0, 0, 0.8);
+      }
+      .flor-container {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 2px solid var(--bordo);
+        margin: 0 auto;
+      }
+      .map-card {
+        background: rgba(255, 255, 255, 0.08); /* Un poquito más claro */
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.3); /* Borde más blanco */
+        border-radius: 20px;
+        padding: 2rem;
+        /* Sombra negra para profundidad + Sombra blanca para brillo */
+        box-shadow:
+          0 15px 35px rgba(0, 0, 0, 0.5),
+          0 0 20px rgba(255, 255, 255, 0.1);
+      }
+
+      .btn-map {
+        background: linear-gradient(135deg, var(--bordo), var(--bordo-bright));
+        color: white;
+        padding: 12px 28px;
+        border-radius: 50px;
+        font-family: 'Cinzel', serif;
+        font-size: 12px;
+        letter-spacing: 2px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.4); /* Borde brillante al botón */
+        /* Sombra de resplandor blanco/dorado sutil */
+        box-shadow:
+          0 4px 15px rgba(0, 0, 0, 0.4),
+          0 0 10px rgba(255, 255, 255, 0.3);
+      }
+
+      .btn-map:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg, var(--bordo-bright), #b01a2b);
+        box-shadow:
+          0 8px 25px rgba(0, 0, 0, 0.5),
+          0 0 20px rgba(255, 255, 255, 0.5); /* Brilla más al pasar el mouse */
+      }
+
+      .map-thumb {
+        width: 100%;
+        height: 200px; /* Le damos un poquito más de altura para que se vea mejor el mapa */
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden; /* Esto es vital para que las esquinas del mapa sean redondeadas */
+        position: relative;
+      }
+
+      .map-thumb iframe {
+        width: 100%;
+        height: 100%;
+        filter: grayscale(20%) contrast(1.1); /* Opcional: le da un toque más elegante */
+      }
+
+      .btn-map {
+        background: linear-gradient(135deg, var(--bordo), var(--bordo-bright));
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-family: 'Cinzel', serif;
+        font-size: 12px;
+        letter-spacing: 1px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-map:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(138, 19, 31, 0.4);
+      }
+    </style>
+  </head>
+  <body onclick="tryPlayMusic()">
+    <!-- Música de fondo (Reemplaza 'assets/music/song.mp3' con tu archivo) -->
+    <audio id="bgMusic" loop>
+      <source src="assets/music/BellayBestia.mp4" type="audio/mpeg" />
+    </audio>
+
+    <!-- Botón de Control de Música -->
+    <div id="musicControl" onclick="toggleMusic(event)">
+      <span id="musicIcon">🎵</span>
+    </div>
+
+    <canvas id="starCanvas"></canvas>
+
+    <div class="content-wrapper flex flex-col items-center">
+      <section class="w-full max-w-lg text-center px-6 py-12">
+        <p
+          class="font-cinzel tracking-[0.6em] text-[10px] uppercase mb-4 opacity-90"
+        >
+          Mis XV Años
+        </p>
+        <h1
+          class="font-script text-[90px] leading-none text-white mb-6 drop-shadow-lg"
+        >
+          Julieta
+        </h1>
+        <p
+          class="font-cinzel italic text-[11px] mb-10 tracking-[0.2em] text-white/90"
+        >
+          ¡PREPÁRATE PORQUE FALTAN POCOS DÍAS!
+        </p>
+
+        <!-- Contador -->
+        <div class="flex items-center justify-center gap-4 mb-14">
+          <div class="count-box">
+            <span id="days" class="text-4xl font-bold">00</span>
+            <span class="text-[10px] uppercase font-bold mt-1">Días</span>
+          </div>
+          <span class="text-2xl font-bold text-white">:</span>
+          <div class="count-box">
+            <span id="hours" class="text-4xl font-bold">00</span>
+            <span class="text-[10px] uppercase font-bold mt-1">Horas</span>
+          </div>
+          <span class="text-2xl font-bold text-white">:</span>
+          <div class="count-box">
+            <span id="minutes" class="text-4xl font-bold">00</span>
+            <span class="text-[10px] uppercase font-bold mt-1">Minutos</span>
+          </div>
+        </div>
+
+        <!-- Imagen central -->
+        <div class="flor-container shadow-2xl mb-12">
+          <img
+            src="assets/image/enchanted-rose.jpg"
+            alt="Flor"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <!-- Fecha -->
+        <div class="mb-14 px-4">
+          <p
+            class="font-cinzel text-base tracking-[0.5em] mb-2 font-bold"
+            style="color: #ff3d52; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9)"
+          >
+            SÁBADO
+          </p>
+
+          <div class="vintage-divider">
+            <div class="ornament ornament-left"></div>
+            <span class="date-number">21</span>
+            <div class="ornament ornament-right"></div>
+          </div>
+
+          <p
+            class="font-cinzel text-2xl mt-2 tracking-[0.4em] font-bold"
+            style="color: #ff3d52; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9)"
+          >
+            FEBRERO
+          </p>
+
+          <div class="mt-4">
+            <span
+              class="font-cinzel text-sm py-1 px-4 rounded-full bg-black/40 border border-white/10 tracking-[0.3em] text-white font-bold"
+            >
+              A LAS 21:00 HS
+            </span>
+          </div>
+        </div>
+
+        <div class="px-8 mb-14 relative">
+          <span class="text-4xl absolute -top-4 left-4 opacity-20 font-serif"
+            >“</span
+          >
+          <p
+            class="font-cinzel text-[13px] leading-relaxed italic opacity-90 px-4"
+          >
+            Junto a nuestros padres queremos invitarlos a compartir un día muy
+            especial para nosotros
+          </p>
+          <span
+            class="text-4xl absolute -bottom-8 right-4 opacity-20 font-serif"
+            >”</span
+          >
+        </div>
+
+        <div class="mb-14 px-6 w-full max-w-sm mx-auto">
+          <div class="map-card text-center">
+            <h3 class="font-cinzel text-lg tracking-[0.3em] mb-4">LUGAR</h3>
+
+            <!-- MAPA PREVIEW -->
+            <a
+              href="https://maps.app.goo.gl/NSjZNpwonUGWbL6B6"
+              target="_blank"
+              class="block map-thumb"
+            >
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3284.95572223829!2d-58.602869000000005!3d-34.5799869!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4aabcb79a16897%3A0x62faf5e3e1c218db!2sUNIONE%20FRIULANA%20CASTELMONTE!5e0!3m2!1ses!2sar!4v1768946367847!5m2!1ses!2sar"
+                style="border: 0"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+
+              <!-- Overlay sutil -->
+              <div
+                class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition"
+              >
+                <span class="btn-map">Abrir en Google Maps</span>
+              </div>
+            </a>
+
+            <div class="mt-6">
+              <p
+                class="font-playfair text-2xl mb-1"
+                style="text-shadow: 0 0 10px rgba(255, 255, 255, 0.3)"
+              >
+                Unione Friulana Castelmonte
+              </p>
+              <p class="text-sm opacity-80 italic">
+                Undine 2079, Pablo Podestá, Buenos Aires
+              </p>
+            </div>
+
+            <div class="mt-6">
+              <a
+                href="https://maps.app.goo.gl/NSjZNpwonUGWbL6B6"
+                target="_blank"
+                class="btn-map uppercase font-bold"
+              >
+                ¿Cómo llegar?
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN REGALO (COPIADO DE TU IMAGEN) -->
+        <div class="mb-16">
+          <div class="gift-icon-circle shadow-lg">
+            <!-- Icono de regalo simple -->
+            <svg
+              width="40"
+              height="40"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              stroke-width="1.5"
+            >
+              <path
+                d="M20 12V22H4V12M2 7H22V12H2V7ZM12 22V7M12 7C12 7 12 3 10 3C8 3 8 7 8 7M12 7C12 7 12 3 14 3C16 3 16 7 16 7"
+              />
+            </svg>
+          </div>
+          <h2 class="font-cinzel text-sm tracking-[0.2em] mb-4">
+            MI REGALO MÁS VALIOSO SERÁ TU COMPAÑÍA
+          </h2>
+          <p class="text-xs italic opacity-80 mb-2">
+            Si deseas regalarme algo más además de tu hermosa presencia
+          </p>
+          <p class="text-sm">
+            te dejo mi alias:
+            <b
+              class="cursor-pointer select-all text-white border-b border-white/30"
+              onclick="copyAlias()"
+              >julieta.mora.gomez</b
+            >
+          </p>
+        </div>
+
+        <!-- Sugerir Música -->
+        <form
+          action="https://formsubmit.co/mayrasgomez@hotmail.com"
+          method="POST"
+          class="bg-white/5 p-6 rounded-2xl backdrop-blur-md border border-white/10 mb-12"
+        >
+          <h3 class="font-cinzel text-sm mb-4 tracking-widest uppercase">
+            ¿Qué canción no puede faltar?
+          </h3>
+
+          <input
+            type="text"
+            name="cancion"
+            required
+            placeholder="Nombre de la canción..."
+            class="w-full bg-black/40 border border-white/20 rounded-lg px-4 py-2 text-sm mb-3"
+          />
+
+          <!-- evita spam -->
+          <input type="hidden" name="_captcha" value="false" />
+
+          <button
+            type="submit"
+            class="text-[10px] font-bold uppercase tracking-widest text-white/60 hover:text-white transition-colors"
+          >
+            Sugerir canción ✨
+          </button>
+        </form>
+
+        <!-- Confirmación -->
+        <p class="text-[9px] uppercase tracking-widest mb-6 opacity-60">
+          Por favor confirmar asistencia antes del 21 de febrero de 2026
+        </p>
+        <a
+          href="https://wa.me/549117373-6273"
+          target="_blank"
+          class="btn-confirm px-12 py-4 rounded-full font-cinzel tracking-widest text-lg mb-16 uppercase shadow-xl inline-block"
+        >
+          CONFIRMAR
+        </a>
+
+        <!-- QR -->
+        <div class="bg-white p-3 rounded-xl mb-4 mx-auto w-28">
+          <img src="assets/image/qrfotos.jpeg" alt="QR" />
+        </div>
+        <p class="text-[10px] opacity-70 uppercase mb-10">
+          ¡Comparte tus momentos especiales!
+        </p>
+        <p class="text-[10px] opacity-70 uppercase">
+          Puedes usar el QR para subir tus fotos del evento
+        </p>
+      </section>
+    </div>
+
+    <script>
+      // --- LÓGICA DE MÚSICA ---
+      const music = document.getElementById('bgMusic');
+      const mIcon = document.getElementById('musicIcon');
+      let isPlaying = false;
+
+      function tryPlayMusic() {
+        if (!isPlaying) {
+          music
+            .play()
+            .then(() => {
+              isPlaying = true;
+              mIcon.innerText = '⏸️';
+            })
+            .catch(() => {
+              /* Bloqueado por el navegador hasta interacción */
+            });
+        }
+      }
+
+      function toggleMusic(e) {
+        e.stopPropagation(); // Evita que el clic en el botón active el 'body onclick'
+        if (music.paused) {
+          music.play();
+          mIcon.innerText = '⏸️';
+        } else {
+          music.pause();
+          mIcon.innerText = '🎵';
+        }
+      }
+
+      // --- EFECTO ESTRELLAS ---
+      const canvas = document.getElementById('starCanvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      class Star {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2;
+          this.speed = Math.random() * 0.4 + 0.1;
+          this.opacity = Math.random();
+        }
+        update() {
+          this.y += this.speed;
+          if (this.y > canvas.height) this.y = -10;
+        }
+        draw() {
+          ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      for (let i = 0; i < 80; i++) stars.push(new Star());
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach((s) => {
+          s.update();
+          s.draw();
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      // --- COUNTDOWN ---
+      const eventDate = new Date('February 21, 2026 21:00:00').getTime();
+      setInterval(() => {
+        const now = new Date().getTime();
+        const diff = eventDate - now;
+        document.getElementById('days').innerText = Math.floor(
+          diff / (1000 * 60 * 60 * 24)
+        )
+          .toString()
+          .padStart(2, '0');
+        document.getElementById('hours').innerText = Math.floor(
+          (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+        )
+          .toString()
+          .padStart(2, '0');
+        document.getElementById('minutes').innerText = Math.floor(
+          (diff % (1000 * 60 * 60)) / (1000 * 60)
+        )
+          .toString()
+          .padStart(2, '0');
+      }, 1000);
+
+      function copyAlias() {
+        navigator.clipboard.writeText('julieta.mora.gomez');
+        alert('Alias copiado 💖');
+      }
+
+      //   function sendMusic() {
+      //     const song = document.getElementById('songInput').value;
+      //     if (!song) return alert('Escribe una canción');
+      //     window.open(
+      //       `https://wa.me/5491158670472?text=Hola! Quiero sugerir: ${song}`,
+      //       '_blank'
+      //     );
+      //   }
+    </script>
+  </body>
+</html>
